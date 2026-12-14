@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf5ee">
+<title>あなたのハト属性診断</title>
+<style>
+:root{color-scheme:light;--ink:#26352d;--green:#397a58;--pale:#edf6ef;--line:#dce9df}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#f4faf5,#e8f1eb);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--ink);min-height:100vh;padding:24px 14px}
+main{max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 35px #244c3212}
+.kicker{display:inline-block;background:#e5f3e9;color:#326747;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+h1{font-size:clamp(27px,6vw,36px);line-height:1.25;margin:14px 0 8px}
+.lead{color:#607067;line-height:1.7;margin:0 0 18px}
+.hero{height:150px;border-radius:18px;background:radial-gradient(circle at 50% 45%,#fff 0 18%,transparent 19%),linear-gradient(135deg,#dcefe2,#f6ead7);display:grid;place-items:center;font-size:82px;margin:18px 0}
+.progress{height:7px;background:#edf1ee;border-radius:9px;overflow:hidden;margin:18px 0 22px}
+#bar{height:100%;width:20%;background:var(--green);transition:width .2s}
+.qnum{font-size:12px;color:#64806e;font-weight:700}
+h2{font-size:20px;line-height:1.5;margin:8px 0 16px}
+.answers{display:grid;gap:10px}
+.answer{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 15px;font:inherit;color:var(--ink);cursor:pointer;transition:.15s}
+.answer:hover,.answer:focus{border-color:var(--green);background:var(--pale);outline:none}
+.answer:active{transform:scale(.99)}
+button:focus-visible{outline:3px solid #8ab99a;outline-offset:2px}
+.hidden{display:none!important}
+.result{background:var(--pale);border-radius:18px;padding:20px;text-align:center;margin:18px 0}
+.emoji{font-size:68px;line-height:1.3}
+.result h2{font-size:25px;margin:8px 0}
+.label{font-size:12px;color:#607067;font-weight:700;margin-top:16px}
+.result p{line-height:1.7;margin:7px 0}
+.quote{font-weight:800;font-size:18px;margin-top:18px!important}
+.actions{display:grid;gap:10px;margin-top:16px}
+.primary,.secondary{border:0;border-radius:14px;padding:14px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:var(--green);color:white}
+.secondary{background:#edf2ee;color:#30483a}
+footer{text-align:center;color:#839188;font-size:12px;margin:20px 0 2px}
+</style>
+</head>
+<body>
+<main>
+  <span class="kicker">🕊️ オリジナル・お遊び診断</span>
+  <h1>あなたのハト属性診断</h1>
+  <p class="lead">全5問。直感で選ぶだけで、あなたのハトタイプと隠された才能が判明します。</p>
+  <div class="hero" aria-hidden="true">🕊️</div>
+  <section id="quiz">
+    <div class="qnum" id="counter">QUESTION 1 / 5</div>
+    <div class="progress"><div id="bar"></div></div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+  </section>
+  <section id="outcome" class="hidden" aria-live="polite">
+    <div class="result">
+      <div class="label">あなたの診断結果</div>
+      <div class="emoji" id="emoji"></div>
+      <h2 id="type"></h2>
+      <div class="label">あなたの特徴</div>
+      <p id="description"></p>
+      <div class="label">隠された才能</div>
+      <p id="talent"></p>
+      <p class="quote" id="quote"></p>
+    </div>
+    <div class="actions">
+      <button class="primary" id="share">結果をXでシェアする</button>
+      <button class="secondary" id="retry">もう一度診断する</button>
+    </div>
+  </section>
+  <footer>※ 性格を科学的に判定するものではない、気軽なお遊び診断です。</footer>
+</main>
+<script>
+const questions=[
+ {q:"朝、目が覚めたあなた。最初にすることは？",a:["とりあえず二度寝","スマホを確認する","窓の外を眺める","今日も世界を救う気持ちで起床"]},
+ {q:"道端にパンくずが落ちていた！",a:["見なかったことにする","ちょっと気になる","誰かに譲る","これは運命の出会いだ！"]},
+ {q:"友達から突然相談されたら？",a:["まず話を聞く","一緒に悩む","なんとか笑わせる","全力で解決策を考える"]},
+ {q:"休日に突然予定がなくなった！",a:["寝る","散歩に出る","好きなことをする","知らない場所へ冒険する"]},
+ {q:"あなたが一番大切にしたいものは？",a:["自由な時間","平穏な日常","大切な人とのつながり","自分らしく生きること"]}
+];
+const types=[
+ {name:"のんびり平和主義ハト",emoji:"🕊️",description:"争いを好まず、平穏な毎日を愛する。あなたがいるだけで周囲の空気が少し穏やかになる。",talent:"どんな場所でも昼寝できる能力",quote:"「まあ、なんとかなるポッポ。」"},
+ {name:"気配り職人ハト",emoji:"💗",description:"周囲をよく見ていて、困っている人を放っておけない。気づけばみんなの相談窓口になっている。",talent:"人の小さな変化を察知する能力",quote:"「大丈夫？ 話なら聞くポッポ。」"},
+ {name:"自由奔放ハト",emoji:"🪽",description:"好奇心旺盛で、気になることには一直線。予定調和なんてつまらない。",talent:"目的地を忘れても楽しめる能力",quote:"「とりあえず飛んでみるポッポ！」"},
+ {name:"伝説のボスハト",emoji:"👑",description:"謎の自信と圧倒的な存在感。何もしていないのに、なぜか周囲がついてくる。",talent:"公園のベンチを自分の領地にする能力",quote:"「ここは俺の縄張りだポッポ。」"}
+];
+let current=0,score=0,last=null;
+const $=id=>document.getElementById(id);
+function render(){
+ $('counter').textContent=`QUESTION ${current+1} / ${questions.length}`;
+ $('bar').style.width=`${(current+1)/questions.length*100}%`;
+ $('question').textContent=`Q${current+1}. ${questions[current].q}`;
+ $('answers').replaceChildren();
+ questions[current].a.forEach((label,index)=>{
+   const b=document.createElement('button');b.className='answer';b.textContent=label;
+   b.addEventListener('click',()=>{score+=index;current++;if(current<questions.length)render();else showResult();});
+   $('answers').appendChild(b);
+ });
+}
+function showResult(){
+ // 0〜3の4タイプに振り分け。全回答の傾向から決まる簡易お遊びロジック
+ const index=Math.min(3,Math.floor(score/questions.length));
+ last=types[index];
+ $('quiz').classList.add('hidden');$('outcome').classList.remove('hidden');
+ $('emoji').textContent=last.emoji;$('type').textContent=last.name;
+ $('description').textContent=last.description;$('talent').textContent=last.talent;$('quote').textContent=last.quote;
+}
+$('retry').addEventListener('click',()=>{current=0;score=0;last=null;$('outcome').classList.add('hidden');$('quiz').classList.remove('hidden');render();});
+$('share').addEventListener('click',()=>{
+ const text=`🕊️ あなたのハト属性診断\n診断結果は「${last.name}」！\n${last.description}\nあなたも診断してみてね！`;
+ const url=location.href;
+ const shareUrl='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
+ window.open(shareUrl,'_blank','noopener,noreferrer');
+});
+render();
+</script>
+</body>
+</html>
