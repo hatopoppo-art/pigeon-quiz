@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ハトに豆鉄砲を食らわせろ！</title>
+<style>
+:root{--ink:#252323;--paper:#fff9e9;--red:#e94b42;--yellow:#ffd84d;--blue:#83d8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;background:#f5e7c8;color:var(--ink);overscroll-behavior:none}
+body{padding:14px 12px 28px;background-image:radial-gradient(#d7c69f 1px,transparent 1px);background-size:9px 9px}
+.wrap{max-width:520px;margin:auto;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:16px;box-shadow:7px 7px 0 var(--ink);position:relative;overflow:hidden}
+h1{text-align:center;font-size:clamp(25px,7vw,36px);line-height:1.2;margin:4px 0 2px;font-weight:1000;letter-spacing:-1px;text-shadow:2px 2px 0 var(--yellow);}
+.sub{text-align:center;font-weight:900;margin:0 0 12px;font-size:13px}
+.stage{min-height:235px;border:3px solid var(--ink);border-radius:14px;background:repeating-radial-gradient(circle at center,#fff 0 8px,#fff4cf 9px 17px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px;text-align:center;overflow:hidden}
+.bird{font-size:100px;line-height:1.2;filter:drop-shadow(3px 4px 0 #c5b99d);}
+.bird.shake{animation:shake .14s infinite alternate}
+@keyframes shake{from{transform:rotate(-5deg) translateX(-3px)}to{transform:rotate(5deg) translateX(3px)}}
+.speech{font-weight:1000;font-size:17px;min-height:28px;margin-top:5px}
+.burst{position:absolute;top:12px;right:12px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;padding:9px;font-weight:1000;transform:rotate(9deg);display:none}
+.egg{font-size:64px;line-height:1.2;display:none;filter:drop-shadow(2px 3px 0 #333)}
+.egg.normal{filter:grayscale(1) drop-shadow(2px 3px 0 #333)}.egg.gold{filter:sepia(1) saturate(5) hue-rotate(5deg) drop-shadow(2px 3px 0 #333)}.egg.rainbow{filter:hue-rotate(90deg) saturate(2) drop-shadow(2px 3px 0 #333)}.egg.black{filter:brightness(.35) drop-shadow(2px 3px 0 #333)}
+.panel{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-weight:900}.stat{flex:1;background:white;border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center}.stat strong{display:block;font-size:23px}
+button{width:100%;border:3px solid var(--ink);border-radius:13px;padding:15px 12px;font-size:18px;font-weight:1000;color:var(--ink);background:var(--yellow);box-shadow:0 5px 0 var(--ink);margin:7px 0;cursor:pointer;min-height:56px;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button.secondary{background:var(--blue)}button:disabled{opacity:.45;box-shadow:none;transform:none}
+.note{font-size:12px;text-align:center;font-weight:700;margin-top:9px}.log{font-weight:900;text-align:center;min-height:28px;margin:8px 0}.hidden{display:none!important}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:white;font-size:12px;font-weight:900;margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>ハトに豆鉄砲を<br>食らわせろ！</h1><p class="sub">たぶん正常。</p>
+<section class="stage" aria-live="polite">
+<div class="burst" id="burst">ポンッ!!</div>
+<div class="bird" id="bird">🕊️</div><div class="egg" id="egg">🥚</div>
+<div class="speech" id="speech">ハトがこちらを見ている。</div><div class="tag" id="rarity">まだ何も始まっていない</div>
+</section>
+<div class="panel"><div class="stat">食べた豆<strong id="beans">0</strong></div><div class="stat">満腹度<strong id="full">0%</strong></div></div>
+<button id="gacha">お尻ガチャを回す！</button>
+<button id="fire" class="secondary" disabled>豆鉄砲を発射！</button>
+<button id="again" class="hidden">もう一度お尻ガチャ！</button>
+<div class="log" id="log">まずはハトのお尻ガチャを回そう。</div>
+<p class="note">※ハトは真剣です。豆はイメージです。</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let beans=0,full=0,type='normal',playing=false,rolling=false;
+const data={normal:{bird:'🕊️',name:'ノーマルハト',line:'ハトが誕生した。「予定外です。」',risk:25},gold:{bird:'🐦',name:'ふっくらハト',line:'ふっくらハト、出現！',risk:18},rainbow:{bird:'🦚',name:'大食いハト',line:'「まだ前菜です。」',risk:4},black:{bird:'🐦‍⬛',name:'反抗期ハト',line:'「我、まだ食える。」',risk:7}};
+function update(){$('beans').textContent=beans;$('full').textContent=full+'%'}
+function reset(){beans=0;full=0;playing=false;rolling=false;$('bird').textContent='🕊️';$('bird').classList.remove('shake');$('egg').style.display='none';$('bird').style.display='block';$('speech').textContent='ハトがこちらを見ている。';$('rarity').textContent='まだ何も始まっていない';$('gacha').disabled=false;$('fire').disabled=true;$('again').classList.add('hidden');$('burst').style.display='none';$('log').textContent='まずはハトのお尻ガチャを回そう。';update()}
+$('gacha').addEventListener('click',()=>{if(rolling)return;rolling=true;$('gacha').disabled=true;$('bird').classList.add('shake');$('speech').textContent='……お尻がピクピクしている。';$('log').textContent='何かが起きる予感。';setTimeout(()=>{let r=Math.random()*100;type=r<2?'black':r<10?'rainbow':r<30?'gold':'normal';$('bird').classList.remove('shake');$('bird').style.display='none';$('egg').style.display='block';$('egg').className='egg '+type;$('egg').textContent='🥚';$('burst').style.display='block';$('speech').textContent='色つきの卵が転がり出た！';$('rarity').textContent=({normal:'ノーマル',gold:'金の卵！',rainbow:'虹の卵！！',black:'黒い卵……'})[type];setTimeout(()=>{$('egg').textContent='💥';$('speech').textContent='パカァァン！！';setTimeout(()=>{let d=data[type];$('egg').style.display='none';$('bird').style.display='block';$('bird').textContent=d.bird;$('speech').textContent=d.line;$('rarity').textContent=d.name;playing=true;rolling=false;$('fire').disabled=false;$('again').classList.remove('hidden');$('log').textContent='豆鉄砲の準備ができた。';},550)},650)},850)});
+$('fire').addEventListener('click',()=>{if(!playing)return;beans++;let d=data[type];let chance=Math.random()*100;if(chance<d.risk)full+=35;else full+=Math.floor(Math.random()*8)+1;if(type==='rainbow'&&full>75)full=75;if(full>100)full=100;update();$('speech').textContent=type==='black'?'フン。まだまだだ。':type==='rainbow'?'「まだ前菜です。」':'ポリポリ……';$('log').textContent='豆を食べた！';if(full>=100){playing=false;$('fire').disabled=true;$('speech').textContent='満腹です。もう食べられません。';$('log').textContent='結果：'+beans+'個の豆を食べた！';$('again').classList.remove('hidden')}});
+$('again').addEventListener('click',reset);update();
+})();
+</script>
+</body></html>
