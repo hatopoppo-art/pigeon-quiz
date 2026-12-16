@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ハトに豆鉄砲を食らわせろ！</title>
+<style>
+:root{--ink:#252525;--paper:#fff9e9}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fff2cf,#f7dcae);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;text-align:center}
+main{max-width:520px;margin:auto;padding:18px 16px 32px}
+h1{font-size:clamp(25px,7vw,38px);line-height:1.2;margin:8px 0 2px;font-weight:1000;text-shadow:2px 2px #fff}
+.sub{font-size:12px;letter-spacing:.25em;margin-bottom:18px}
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:18px 12px;box-shadow:0 7px 0 var(--ink)}
+.scene{height:240px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pigeon{font-size:112px;line-height:1;filter:drop-shadow(3px 5px 0 #d8c7a6);transform:scaleX(-1)}
+.tail{position:absolute;left:calc(50% + 25px);top:112px;font-size:30px;transform:rotate(-25deg)}
+.egg{position:absolute;left:50%;top:150px;width:54px;height:70px;border:4px solid var(--ink);border-radius:50% 50% 46% 46%;transform:translateX(-50%);background:#fff;box-shadow:0 5px 0 #b9a98c;display:none}
+.egg.gold{background:radial-gradient(circle at 30% 25%,#fff7a8,#f3bd26 55%,#b87500)}
+.egg.rainbow{background:linear-gradient(135deg,#ff5b5b 0 20%,#ffcf45 20% 40%,#6ddc78 40% 60%,#55baff 60% 80%,#b47aff 80%)}
+.egg.black{background:radial-gradient(circle at 30% 25%,#777,#171717 65%)}
+.egg.cracking{animation:crack .65s ease-in-out forwards}
+@keyframes crack{0%{transform:translateX(-50%) rotate(0) scale(1)}25%{transform:translateX(-50%) rotate(-12deg) scale(1.05)}50%{transform:translateX(-50%) rotate(12deg) scale(1.08)}100%{transform:translateX(-50%) rotate(0) scale(.2);opacity:0}}
+.scene.shake .pigeon{animation:shake .12s 6}
+@keyframes shake{0%,100%{transform:scaleX(-1) translateX(0) rotate(0)}25%{transform:scaleX(-1) translateX(-5px) rotate(-4deg)}75%{transform:scaleX(-1) translateX(5px) rotate(4deg)}}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:translate(-50%,30px) scale(.2);opacity:0}70%{transform:translate(-50%,-8px) scale(1.15)}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.message{min-height:42px;font-weight:900;font-size:18px;margin:8px 0}
+button{border:3px solid var(--ink);border-radius:14px;background:#ffdf54;color:var(--ink);font-size:19px;font-weight:1000;padding:13px 24px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+.small{font-size:12px;color:#62594c;margin-top:14px}
+.stats{display:flex;justify-content:space-around;font-weight:800;margin:10px 0}
+#beanBtn{background:#a9e7ff;margin-top:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>ハトに豆鉄砲を食らわせろ！</h1>
+<div class="sub">たぶん正常。</div>
+<section class="panel">
+  <div class="scene" id="scene">
+    <div class="pigeon" id="pigeon">🕊️</div>
+    <div class="tail" id="tail">〰️</div>
+    <div class="egg" id="egg"></div>
+  </div>
+  <div class="message" id="message">本日の卵は、まだ未定です。</div>
+  <button id="gachaBtn">お尻ガチャを回す！</button>
+  <div class="small">※ハト本人は真面目です。</div>
+  <div id="game" class="hidden">
+    <div class="stats"><span>食べた豆：<b id="count">0</b></span><span>満腹度：<b id="full">0</b>%</span></div>
+    <button id="beanBtn">豆鉄砲を発射！</button>
+    <div class="small">満腹になる前に、たくさん食べさせよう。</div>
+  </div>
+  <button id="againBtn" class="hidden" style="margin-top:12px">もう一度お尻ガチャ！</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const scene=$('scene'), pigeon=$('pigeon'), egg=$('egg'), message=$('message');
+let count=0, fullness=0, active=false, special='normal';
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function resetVisual(){
+  egg.className='egg'; egg.style.display='none'; pigeon.textContent='🕊️';
+  pigeon.style.visibility='visible'; $('tail').style.visibility='visible';
+  $('game').classList.add('hidden'); $('againBtn').classList.add('hidden');
+  $('beanBtn').disabled=false;
+}
+async function gacha(){
+ if(active)return; active=true; $('gachaBtn').disabled=true; resetVisual();
+ message.textContent='……お尻がピクピクしている。';
+ scene.classList.add('shake'); await wait(900); scene.classList.remove('shake');
+ const roll=Math.random()*100;
+ let type='normal', name='通常卵';
+ if(roll<2){type='black';name='黒い卵';}
+ else if(roll<10){type='rainbow';name='虹卵';}
+ else if(roll<30){type='gold';name='金の卵';}
+ egg.className='egg '+type; egg.style.display='block'; egg.classList.add('pop');
+ message.textContent='ポンッ！！ '+name+'が出てきた！';
+ await wait(1050); egg.classList.add('cracking'); message.textContent='ピシッ……パキパキ……！';
+ await wait(700); egg.style.display='none';
+ pigeon.textContent=type==='black'?'🐦‍⬛':type==='rainbow'?'🐦':type==='gold'?'🐦':'🕊️';
+ $('tail').style.visibility='hidden';
+ if(type==='black'){special='black';message.textContent='反抗期ハト、出現。『我、まだ食える。』';}
+ else if(type==='rainbow'){special='rainbow';message.textContent='大食いハト、出現。『まだ前菜です。』';}
+ else if(type==='gold'){special='gold';message.textContent='ふっくらハト、出現！';}
+ else{special='normal';message.textContent='ハトが誕生した。『予定外です。』';}
+ count=0;fullness=0;$('count').textContent=count;$('full').textContent=fullness;
+ $('game').classList.remove('hidden');$('againBtn').classList.remove('hidden');active=false;$('gachaBtn').disabled=false;
+}
+$('gachaBtn').addEventListener('click',gacha);
+$('againBtn').addEventListener('click',gacha);
+$('beanBtn').addEventListener('click',()=>{
+ if(active||$('beanBtn').disabled)return;
+ count++;
+ const risk=special==='rainbow'?4:special==='black'?7:special==='gold'?18:25;
+ fullness+=Math.max(1,Math.floor(Math.random()*risk)+1);
+ $('count').textContent=count;$('full').textContent=Math.min(fullness,100);
+ message.textContent=['ポリポリ……','まだ食べる。','豆の気配を察知！'][Math.floor(Math.random()*3)];
+ if(fullness>=100){message.textContent='満腹！！本日の豆配達は終了です。食べた豆：'+count+'個';$('beanBtn').disabled=true;}
+});
+</script>
+</body>
+</html>
