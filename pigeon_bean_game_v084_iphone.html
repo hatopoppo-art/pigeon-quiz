@@ -15,11 +15,12 @@ button{font-size:18px;line-height:1.25;touch-action:manipulation}
 .wrap{width:100%;max-width:520px;min-width:0;margin:0 auto;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:12px;box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden}
 h1{text-align:center;font-size:clamp(25px,7vw,36px);line-height:1.2;margin:4px 0 2px;font-weight:1000;letter-spacing:-1px;text-shadow:2px 2px 0 var(--yellow)}
 .sub{text-align:center;font-weight:900;margin:0 0 12px;font-size:13px}
-.stage{height:210px;min-height:210px;border:3px solid var(--ink);border-radius:14px;background:repeating-radial-gradient(circle at center,#fff 0 8px,#fff4cf 9px 17px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px;text-align:center;overflow:hidden;flex-shrink:0}
+.stage{height:290px;min-height:290px;border:3px solid var(--ink);border-radius:14px;background:repeating-radial-gradient(circle at center,#fff 0 8px,#fff4cf 9px 17px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px;text-align:center;overflow:hidden;flex-shrink:0}
 .stage.awake{background:radial-gradient(circle,#fff8c7 0,#ffe26b 40%,#f5a623 100%);animation:pulse .55s infinite alternate}
 @keyframes pulse{to{filter:saturate(1.4) brightness(1.08)}}
-.bird{width:auto;height:auto;max-width:74%;max-height:132px;object-fit:contain;filter:drop-shadow(3px 4px 0 #c5b99d)}
+.bird{width:auto;height:auto;max-width:74%;max-height:210px;object-fit:contain;filter:drop-shadow(3px 4px 0 #c5b99d)}
 .bird.shake{animation:shake .14s infinite alternate}
+ 
 @keyframes shake{from{transform:rotate(-5deg) translateX(-3px)}to{transform:rotate(5deg) translateX(3px)}}
 .speech{font-weight:1000;font-size:17px;min-height:52px;max-height:52px;overflow:hidden;margin-top:5px;display:flex;align-items:center;justify-content:center;width:100%}
 .burst{position:absolute;top:12px;right:12px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;padding:9px;font-weight:1000;transform:rotate(9deg);display:none}
@@ -49,7 +50,7 @@ button{min-height:46px;padding:10px;font-size:17px;margin:4px 0}.log{min-height:
 </head>
 <body>
 <main class="wrap">
-<h1>ハトに豆鉄砲を<br>食らわせろ！</h1><p class="sub">たぶん正常。 v0.8.4 公式ハト画像対応版</p>
+<h1>ハトに豆鉄砲を食らわせろ！</h1><p class="sub">たぶん正常。 v0.8.4 公式ハト画像対応版</p>
 <section class="stage" id="stage" aria-live="polite">
 <div class="burst" id="burst">ポンッ!!</div>
 <img class="bird" id="bird" src="normal_hato.png" alt="ノーマルハト"><div class="egg" id="egg">🥚</div>
