@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ハトに豆鉄砲を食らわせろ！ v0.8.3 iPhone対応版</title>
+<style>
+:root{--ink:#252323;--paper:#fff9e9;--red:#e94b42;--yellow:#ffd84d;--blue:#83d8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;width:100%;min-height:100%;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;background:#f5e7c8;color:var(--ink);overflow-x:hidden;overflow-y:auto;overflow-anchor:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:max(8px,env(safe-area-inset-top)) 8px max(18px,env(safe-area-inset-bottom));background-image:radial-gradient(#d7c69f 1px,transparent 1px);background-size:9px 9px}
+button{font-size:18px;line-height:1.25;touch-action:manipulation}
+.wrap{width:100%;max-width:520px;min-width:0;margin:0 auto;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:12px;box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden}
+h1{text-align:center;font-size:clamp(25px,7vw,36px);line-height:1.2;margin:4px 0 2px;font-weight:1000;letter-spacing:-1px;text-shadow:2px 2px 0 var(--yellow)}
+.sub{text-align:center;font-weight:900;margin:0 0 12px;font-size:13px}
+.stage{height:210px;min-height:210px;border:3px solid var(--ink);border-radius:14px;background:repeating-radial-gradient(circle at center,#fff 0 8px,#fff4cf 9px 17px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px;text-align:center;overflow:hidden;flex-shrink:0}
+.stage.awake{background:radial-gradient(circle,#fff8c7 0,#ffe26b 40%,#f5a623 100%);animation:pulse .55s infinite alternate}
+@keyframes pulse{to{filter:saturate(1.4) brightness(1.08)}}
+.bird{width:auto;height:auto;max-width:74%;max-height:132px;object-fit:contain;filter:drop-shadow(3px 4px 0 #c5b99d)}
+.bird.shake{animation:shake .14s infinite alternate}
+@keyframes shake{from{transform:rotate(-5deg) translateX(-3px)}to{transform:rotate(5deg) translateX(3px)}}
+.speech{font-weight:1000;font-size:17px;min-height:52px;max-height:52px;overflow:hidden;margin-top:5px;display:flex;align-items:center;justify-content:center;width:100%}
+.burst{position:absolute;top:12px;right:12px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;padding:9px;font-weight:1000;transform:rotate(9deg);display:none}
+.egg{font-size:64px;line-height:1.2;display:none;filter:drop-shadow(2px 3px 0 #333)}
+.egg.normal{filter:grayscale(1) drop-shadow(2px 3px 0 #333)}.egg.gold{filter:sepia(1) saturate(5) hue-rotate(5deg) drop-shadow(2px 3px 0 #333)}.egg.rainbow{filter:hue-rotate(90deg) saturate(2) drop-shadow(2px 3px 0 #333)}.egg.black{filter:brightness(.35) drop-shadow(2px 3px 0 #333)}
+.panel{display:flex;justify-content:space-between;gap:6px;margin:8px 0;font-weight:900;min-width:0}.stat{flex:1;min-width:0;background:white;border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center}.stat strong{display:block;font-size:20px}
+button{width:100%;border:3px solid var(--ink);border-radius:13px;padding:12px 10px;font-size:18px;font-weight:1000;color:var(--ink);background:var(--yellow);box-shadow:0 5px 0 var(--ink);margin:5px 0;cursor:pointer;min-height:50px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:active{transform:none;box-shadow:0 5px 0 var(--ink)}button.secondary{background:var(--blue)}button:disabled{opacity:.45;box-shadow:none;transform:none}
+.note{font-size:12px;text-align:center;font-weight:700;margin:5px 0 0;line-height:1.35}.log{font-weight:900;text-align:center;min-height:52px;max-height:52px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:8px 0}.hidden{display:none!important}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:white;font-size:12px;font-weight:900;margin-top:6px}
+.titlebox{margin:7px 0;padding:7px;border:3px dashed var(--ink);border-radius:12px;background:#fff;text-align:center;font-weight:900}.titlebox strong{display:block;font-size:18px;margin-top:3px}.best{background:#fff1ad}
+.awakeTag{display:none;background:#292044;color:#fff;border:2px solid #ffd84d;border-radius:99px;padding:5px 14px;font-weight:1000;margin-top:7px;box-shadow:0 0 14px #a34cff}
+.stage.awake .awakeTag{display:inline-block}
+*,*::before,*::after{box-sizing:border-box}
+.wrap,.stage,.panel,.stat,button{max-width:100%}
+#speech,#log,.note{overflow-wrap:anywhere}
+@media (max-height:760px){
+body{padding-top:6px;padding-bottom:14px}.wrap{padding:9px;border-width:3px;border-radius:15px}
+h1{font-size:clamp(23px,6vw,30px);margin:2px 0}.sub{margin-bottom:7px;font-size:12px}
+.stage{height:176px;min-height:176px;padding:8px}.bird{max-height:105px}
+.speech{font-size:15px;min-height:40px;max-height:40px}.panel{margin:6px 0;gap:5px}
+.stat{padding:5px;font-size:12px}.stat strong{font-size:18px}
+.titlebox{margin:6px 0;padding:6px}.titlebox strong{font-size:16px}
+button{min-height:46px;padding:10px;font-size:17px;margin:4px 0}.log{min-height:42px;max-height:42px;margin:5px 0;font-size:13px}.note{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>ハトに豆鉄砲を<br>食らわせろ！</h1><p class="sub">たぶん正常。 v0.8.3 公式ハト画像対応版</p>
+<section class="stage" id="stage" aria-live="polite">
+<div class="burst" id="burst">ポンッ!!</div>
+<img class="bird" id="bird" src="normal_hato.png" alt="ノーマルハト"><div class="egg" id="egg">🥚</div>
+<div class="speech" id="speech">ハトがこちらを見ている。</div><div class="tag" id="rarity">まだ何も始まっていない</div>
+<div class="awakeTag" id="awakeTag">覚醒 MODE!!</div>
+</section>
+<div class="panel"><div class="stat">食べた豆<strong id="beans">0</strong></div><div class="stat">継続率<strong id="rate">--%</strong></div><div class="stat best">最高記録<strong id="best">0</strong></div></div>
+<div class="titlebox">現在の称号<strong id="title">称号未獲得</strong><span id="titleHint">豆を食べて称号を獲得しよう！</span></div>
+<button id="gacha">お尻ガチャを回す！</button>
+<button id="fire" class="secondary" disabled>豆鉄砲を発射！</button>
+<button id="again" class="hidden">もう一度お尻ガチャ！</button>
+<div class="log" id="log">まずはハトのお尻ガチャを回そう。</div>
+<p class="note">※通常時の覚醒抽選は5%（仮設定）。覚醒中は90%継続、成功1回で豆2個！</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let beans=0,type='normal',playing=false,rolling=false,awake=false,blackDodged=false,lastTitle='';
+const recordKey='pigeonBeanBest_v08';
+let best=0;try{best=Number(localStorage.getItem(recordKey)||localStorage.getItem('pigeonBeanBest_v07')||0)||0}catch(e){}
+const data={
+ normal:{image:'normal_hato.png',name:'ノーマルハト',line:'ハトが誕生した。「予定外です。」',rate:65},
+ gold:{image:'gold_hato.png',name:'ふっくらハト',line:'ふっくらハト、出現！',rate:75},
+ rainbow:{image:'rainbow_hato.png',name:'大食いハト',line:'「まだ前菜です。」',rate:90},
+ black:{image:'black_hato.png',name:'反抗期ハト',line:'',rate:85}
+};
+const titles=[{min:100,name:'神話級ハト'},{min:50,name:'豆神'},{min:30,name:'爆食伝説'},{min:20,name:'豆の支配者'},{min:10,name:'豆の常連'},{min:5,name:'食欲旺盛'},{min:2,name:'小食ハト'},{min:1,name:'一粒入魂'}];
+function getTitle(n){return titles.find(t=>n>=t.min)?.name||'称号未獲得'}
+function setBirdImage(){ $('bird').src=awake?'kakusei_hato.png':data[type].image; }
+function update(){$('beans').textContent=beans;$('rate').textContent=playing?(awake?90:data[type].rate)+'%':'--%';$('best').textContent=best;$('title').textContent=getTitle(beans);$('titleHint').textContent=beans>0?'現在 '+beans+' 連チャン！':'豆を食べて称号を獲得しよう！'}
+function setAwake(on){awake=on;$('stage').classList.toggle('awake',on);$('bird').classList.toggle('shake',on);setBirdImage();$('rarity').textContent=on?data[type].name+'｜覚醒中・継続率 90%':data[type].name+'｜継続率 '+data[type].rate+'%'}
+function reset(){beans=0;type='normal';playing=false;rolling=false;awake=false;blackDodged=false;lastTitle='';$('stage').classList.remove('awake');$('bird').src=data.normal.image;$('bird').classList.remove('shake');$('egg').style.display='none';$('bird').style.display='block';$('speech').textContent='ハトがこちらを見ている。';$('rarity').textContent='まだ何も始まっていない';$('gacha').disabled=false;$('fire').disabled=true;$('fire').textContent='豆鉄砲を発射！';$('again').classList.add('hidden');$('burst').style.display='none';$('log').textContent='まずはハトのお尻ガチャを回そう。';update()}
+$('gacha').addEventListener('click',()=>{if(rolling)return;rolling=true;$('gacha').disabled=true;$('bird').classList.add('shake');$('speech').textContent='……お尻がピクピクしている。';$('log').textContent='何かが起きる予感。';setTimeout(()=>{let r=Math.random()*100;type=r<2?'black':r<10?'rainbow':r<30?'gold':'normal';$('bird').classList.remove('shake');$('bird').style.display='none';$('egg').style.display='block';$('egg').className='egg '+type;$('egg').textContent='🥚';$('burst').style.display='block';$('speech').textContent='色つきの卵が転がり出た！';$('rarity').textContent=({normal:'ノーマル',gold:'金の卵！',rainbow:'虹の卵！！',black:'黒い卵……'})[type];setTimeout(()=>{$('egg').textContent='💥';$('speech').textContent='パカァァン！！';setTimeout(()=>{let d=data[type];$('egg').style.display='none';$('bird').style.display='block';$('bird').src=d.image;$('speech').textContent=type==='black'?'…………。':d.line;$('rarity').textContent=d.name+'｜継続率 '+d.rate+'%';playing=true;rolling=false;$('fire').disabled=false;$('again').classList.remove('hidden');$('log').textContent=type==='black'?'反抗期ハトは何も言わず、こちらを見ている。':'豆鉄砲の準備ができた。';update()},550)},650)},850)});
+$('fire').addEventListener('click',()=>{if(!playing)return;if(type==='black'&&!blackDodged){blackDodged=true;$('fire').disabled=true;$('bird').classList.add('shake');$('speech').textContent='シュバッ！！';$('log').textContent='反抗期ハト、豆鉄砲を華麗に回避！！';setTimeout(()=>{$('bird').classList.remove('shake');setAwake(true);$('speech').textContent='「我、まだ食える。」';$('log').textContent='反抗期ハト、覚醒！！';$('fire').disabled=false;update()},850);return}const rate=awake?90:data[type].rate;if(Math.random()*100<rate){const gained=awake?2:1;beans+=gained;$('speech').textContent=awake?'覚醒！！ まだ食える！！':type==='black'?'フン。まだまだだ。':type==='rainbow'?'「まだ前菜です。」':'ポリポリ……';const newTitle=getTitle(beans);if(newTitle!==lastTitle&&newTitle!=='称号未獲得'){$('log').textContent='称号獲得！！「'+newTitle+'」';lastTitle=newTitle}else{$('log').textContent=awake?'覚醒継続！！ 豆を2個食べた！':'継続！！ 豆を食べた！'}if(beans>best){best=beans;try{localStorage.setItem(recordKey,String(best))}catch(e){}}if(!awake&&Math.random()<0.05){setAwake(true);$('speech').textContent='限界突破！！ 覚醒！！！！';$('log').textContent='突然の覚醒！！ 次の成功から豆2個！！'}update()}else{playing=false;$('fire').disabled=true;const wasAwake=awake;if(awake){setAwake(false);$('bird').classList.remove('shake')}$('speech').textContent='終了！！';$('log').textContent=(wasAwake?'覚醒解除！！ ':'')+'終了！ '+beans+'連！！ 称号：'+getTitle(beans)+'｜最高記録：'+best+'連';$('again').classList.remove('hidden');update()}});
+$('again').addEventListener('click',reset);update();
+})();
+</script>
+</body>
+</html>
