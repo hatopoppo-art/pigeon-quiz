@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ハトに豆鉄砲を食らわせろ！ v0.9.0</title>
+<style>
+:root{--ink:#252323;--paper:#fff9e9;--red:#e94b42;--yellow:#ffd84d;--blue:#83d8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;width:100%;min-height:100%;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;background:#f5e7c8;color:var(--ink);overflow-x:hidden;overflow-y:auto;overflow-anchor:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:max(8px,env(safe-area-inset-top)) 8px max(18px,env(safe-area-inset-bottom));background-image:radial-gradient(#d7c69f 1px,transparent 1px);background-size:9px 9px}
+button{font-size:18px;line-height:1.25;touch-action:manipulation}
+.wrap{width:100%;max-width:520px;min-width:0;margin:0 auto;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:12px;box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden}
+h1{text-align:center;font-size:clamp(25px,7vw,36px);line-height:1.2;margin:4px 0 2px;font-weight:1000;letter-spacing:-1px;text-shadow:2px 2px 0 var(--yellow)}
+.sub{text-align:center;font-weight:900;margin:0 0 12px;font-size:13px}
+.stage{height:290px;min-height:290px;border:3px solid var(--ink);border-radius:14px;background:repeating-radial-gradient(circle at center,#fff 0 8px,#fff4cf 9px 17px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px;text-align:center;overflow:hidden;flex-shrink:0}
+.stage.awake{background:radial-gradient(circle,#fff8c7 0,#ffe26b 40%,#f5a623 100%);animation:pulse .55s infinite alternate}
+.stage.revive{background:radial-gradient(circle,#fffde0 0,#ffe88a 42%,#e7a91c 100%);animation:pulse .35s infinite alternate}
+.stage.revive .bird{filter:drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ffb700)}
+@keyframes pulse{to{filter:saturate(1.4) brightness(1.08)}}
+.birdRow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;transform:translateY(14px);min-height:0}
+.birdInfo{width:34%;flex-shrink:0;text-align:center;font-weight:1000;line-height:1.2;overflow-wrap:anywhere}
+.birdName{font-size:clamp(13px,3.8vw,18px)}
+.birdRate{font-size:clamp(20px,5.5vw,27px);margin-top:5px}
+.bird{width:auto;height:auto;max-width:64%;max-height:210px;object-fit:contain;filter:drop-shadow(3px 4px 0 #c5b99d)}
+.birdRow .egg{width:64%;text-align:center}
+.bird.shake{animation:shake .14s infinite alternate}
+@keyframes shake{from{transform:rotate(-5deg) translateX(-3px)}to{transform:rotate(5deg) translateX(3px)}}
+.speech{font-weight:1000;font-size:17px;min-height:52px;max-height:52px;overflow:hidden;margin-top:5px;display:flex;align-items:center;justify-content:center;width:100%}
+.burst{position:absolute;top:12px;right:12px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;padding:9px;font-weight:1000;transform:rotate(9deg);display:none}
+.egg{font-size:64px;line-height:1.2;display:none;filter:drop-shadow(2px 3px 0 #333)}
+.egg.normal{filter:grayscale(1) drop-shadow(2px 3px 0 #333)}.egg.gold{filter:sepia(1) saturate(5) hue-rotate(5deg) drop-shadow(2px 3px 0 #333)}.egg.rainbow{filter:hue-rotate(90deg) saturate(2) drop-shadow(2px 3px 0 #333)}.egg.black{filter:brightness(.35) drop-shadow(2px 3px 0 #333)}
+.panel{display:flex;justify-content:space-between;gap:6px;margin:8px 0;font-weight:900;min-width:0}.stat{flex:1;min-width:0;background:white;border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center}.stat strong{display:block;font-size:20px}
+button{width:100%;border:3px solid var(--ink);border-radius:13px;padding:12px 10px;font-size:18px;font-weight:1000;color:var(--ink);background:var(--yellow);box-shadow:0 5px 0 var(--ink);margin:5px 0;cursor:pointer;min-height:50px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:active{transform:none;box-shadow:0 5px 0 var(--ink)}button.secondary{background:var(--blue)}button:disabled{opacity:.45;box-shadow:none;transform:none}
+.note{font-size:12px;text-align:center;font-weight:700;margin:5px 0 0;line-height:1.35}.log{font-weight:900;text-align:center;min-height:52px;max-height:52px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:8px 0}.hidden{display:none!important}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:3px 10px;background:white;font-size:12px;font-weight:900;margin-top:6px}
+.titlebox{margin:7px 0;padding:7px;border:3px dashed var(--ink);border-radius:12px;background:#fff;text-align:center;font-weight:900}.titlebox strong{display:block;font-size:18px;margin-top:3px}.best{background:#fff1ad}
+.awakeTag{display:none;background:#292044;color:#fff;border:2px solid #ffd84d;border-radius:99px;padding:5px 14px;font-weight:1000;margin-top:7px;box-shadow:0 0 14px #a34cff}
+.stage.awake .awakeTag{display:inline-block}
+*,*::before,*::after{box-sizing:border-box}
+.wrap,.stage,.panel,.stat,button{max-width:100%}
+#speech,#log,.note{overflow-wrap:anywhere}
+@media (max-height:760px){
+body{padding-top:6px;padding-bottom:14px}.wrap{padding:9px;border-width:3px;border-radius:15px}
+h1{font-size:clamp(23px,6vw,30px);margin:2px 0}.sub{margin-bottom:7px;font-size:12px}
+.stage{height:176px;min-height:176px;padding:8px}.bird{max-height:105px}
+.speech{font-size:15px;min-height:40px;max-height:40px}.panel{margin:6px 0;gap:5px}
+.stat{padding:5px;font-size:12px}.stat strong{font-size:18px}
+.titlebox{margin:6px 0;padding:6px}.titlebox strong{font-size:16px}
+button{min-height:46px;padding:10px;font-size:17px;margin:4px 0}.log{min-height:42px;max-height:42px;margin:5px 0;font-size:13px}.note{font-size:11px}
+}
+
+/* Three-column stage: equal side columns keep the bird exactly centered. */
+.stage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto 24px;gap:4px;align-items:center;justify-items:center;padding:8px 7px;isolation:isolate}
+.birdRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px;width:100%;height:100%;min-height:0;align-items:center;transform:none}
+.birdInfo{width:auto;min-width:0;overflow-wrap:anywhere}
+.birdName{font-size:clamp(11px,3.4vw,17px)}
+.birdRate{font-size:clamp(19px,5.5vw,27px)}
+.birdVisual{width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;position:relative}.birdVisual>*{grid-area:1/1}
+.birdVisual .bird{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}
+.birdVisual .egg{width:100%;font-size:clamp(42px,14vw,64px);line-height:1;text-align:center}
+.speech{width:100%;min-width:0;height:auto;min-height:0;max-height:none;overflow:visible;margin:0;display:block;font-size:clamp(12px,3.4vw,17px);line-height:1.3;overflow-wrap:anywhere;word-break:normal}
+.stage .tag{margin:0;max-width:100%;font-size:clamp(10px,3.1vw,12px);line-height:1.2;overflow-wrap:anywhere}
+.stage .awakeTag{display:block;visibility:hidden;margin:0;padding:2px 10px;font-size:12px;line-height:16px}
+.stage.awake .awakeTag{visibility:visible}
+.stage .burst{z-index:2;top:4px;right:5px;font-size:11px;padding:4px;pointer-events:none}
+@media(max-width:360px){.birdRow{gap:3px}.stage{padding-inline:4px}.speech{font-size:11px}}
+
+/* v0.9.0: larger central stage, equal side columns */
+.stage{height:clamp(210px,43svh,350px);min-height:210px;grid-template-rows:minmax(0,1fr) auto 24px}
+.birdRow{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr) minmax(0,1fr);gap:4px}
+.birdVisual .bird{filter:drop-shadow(2px 3px 0 #c5b99d)}
+.stage.revive .bird{filter:drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ffb700)}
+@media(max-height:760px){.stage{height:clamp(205px,35svh,260px);min-height:205px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>ハトに豆鉄砲を食らわせろ！</h1><p class="sub">たぶん正常。 v0.9.0 ハト別覚醒率版</p>
+<section class="stage" id="stage" aria-live="polite">
+<div class="burst" id="burst">ポンッ!!</div>
+<div class="birdRow" id="birdRow"><div class="birdInfo"><div class="birdName" id="birdName">ノーマルハト</div><div class="birdRate" id="birdRate">65%</div></div><div class="birdVisual"><img class="bird" id="bird" src="normal_hato.png" alt="ノーマルハト"><div class="egg" id="egg">🥚</div></div><div class="speech" id="speech">ハトがこちらを見ている。</div></div>
+<div class="tag" id="rarity">まだ何も始まっていない</div>
+<div class="awakeTag" id="awakeTag">覚醒 MODE!!</div>
+</section>
+<div class="panel"><div class="stat">食べた豆<strong id="beans">0</strong></div><div class="stat">継続率<strong id="rate">--%</strong></div><div class="stat best">最高記録<strong id="best">0</strong></div></div>
+<div class="titlebox">現在の称号<strong id="title">称号未獲得</strong><span id="titleHint">豆を食べて称号を獲得しよう！</span></div>
+<button id="gacha">お尻ガチャを回す！</button>
+<button id="fire" class="secondary" disabled>豆鉄砲を発射！</button>
+<button id="again" class="hidden">もう一度お尻ガチャ！</button>
+<div class="log" id="log">まずはハトのお尻ガチャを回そう。</div>
+<p class="note">※通常時の覚醒抽選5%・復活抽選20%。覚醒中はノーマル90%・金92%・黒93%・虹95%継続、成功1回で豆2個！覚醒終了後も通常モードで続行。</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let beans=0,type='normal',playing=false,rolling=false,awake=false,reviving=false,blackDodged=false,lastTitle='';
+const recordKey='pigeonBeanBest_v08';
+let best=0;try{best=Number(localStorage.getItem(recordKey)||localStorage.getItem('pigeonBeanBest_v07')||0)||0}catch(e){}
+const data={
+ normal:{image:'normal_hato.png',name:'ノーマルハト',line:'ハトが誕生した。「予定外です。」',rate:65,awakeRate:90},
+ gold:{image:'gold_hato.png',name:'金ハト',line:'金ハト、出現！',rate:75,awakeRate:92},
+ rainbow:{image:'rainbow_hato.png',name:'虹ハト',line:'「まだ前菜です。」',rate:90,awakeRate:95},
+ black:{image:'black_hato.png',name:'黒ハト',line:'',rate:85,awakeRate:93}
+};
+const titles=[{min:100,name:'神話級ハト'},{min:50,name:'豆神'},{min:30,name:'爆食伝説'},{min:20,name:'豆の支配者'},{min:10,name:'豆の常連'},{min:5,name:'食欲旺盛'},{min:2,name:'小食ハト'},{min:1,name:'一粒入魂'}];
+function getTitle(n){return titles.find(t=>n>=t.min)?.name||'称号未獲得'}
+function setBirdImage(){ $('bird').src=awake?'kakusei_hato.png':data[type].image; }
+function updateBirdInfo(name,rate){$('birdName').textContent=name;$('birdRate').textContent=rate+'%'}
+function update(){$('beans').textContent=beans;$('rate').textContent=playing?(awake?data[type].awakeRate:data[type].rate)+'%':'--%';$('best').textContent=best;$('title').textContent=getTitle(beans);$('titleHint').textContent=beans>0?'現在 '+beans+' 連チャン！':'豆を食べて称号を獲得しよう！';updateBirdInfo(reviving?'復活ハト':awake?'覚醒ハト':data[type].name,reviving?20:awake?data[type].awakeRate:data[type].rate)}
+function setAwake(on){awake=on;$('stage').classList.toggle('awake',on);$('bird').classList.toggle('shake',on);setBirdImage();$('rarity').textContent=on?data[type].name+'｜覚醒中・継続率 '+data[type].awakeRate+'%':data[type].name+'｜継続率 '+data[type].rate+'%';updateBirdInfo(on?'覚醒ハト':data[type].name,on?data[type].awakeRate:data[type].rate)}
+function reset(){beans=0;type='normal';playing=false;rolling=false;awake=false;reviving=false;blackDodged=false;lastTitle='';$('stage').classList.remove('awake','revive');$('bird').src=data.normal.image;$('bird').classList.remove('shake');$('egg').style.display='none';$('bird').style.display='block';$('speech').textContent='ハトがこちらを見ている。';$('rarity').textContent='まだ何も始まっていない';updateBirdInfo('ノーマルハト',65);$('gacha').disabled=false;$('fire').disabled=true;$('fire').textContent='豆鉄砲を発射！';$('again').classList.add('hidden');$('burst').style.display='none';$('log').textContent='まずはハトのお尻ガチャを回そう。';update()}
+$('gacha').addEventListener('click',()=>{if(rolling)return;rolling=true;$('gacha').disabled=true;$('bird').classList.add('shake');$('speech').textContent='……お尻がピクピクしている。';$('log').textContent='何かが起きる予感。';setTimeout(()=>{let r=Math.random()*100;type=r<2?'black':r<10?'rainbow':r<30?'gold':'normal';$('bird').classList.remove('shake');$('bird').style.display='none';$('egg').style.display='block';$('egg').className='egg '+type;$('egg').textContent='🥚';$('burst').style.display='block';$('speech').textContent='色つきの卵が転がり出た！';$('rarity').textContent=({normal:'ノーマル',gold:'金の卵！',rainbow:'虹の卵！！',black:'黒い卵……'})[type];setTimeout(()=>{$('egg').textContent='💥';$('speech').textContent='パカァァン！！';setTimeout(()=>{let d=data[type];$('egg').style.display='none';$('bird').style.display='block';$('bird').src=d.image;$('speech').textContent=type==='black'?'…………。':d.line;$('rarity').textContent=d.name+'｜継続率 '+d.rate+'%';updateBirdInfo(d.name,d.rate);playing=true;rolling=false;$('fire').disabled=false;$('again').classList.remove('hidden');$('log').textContent=type==='black'?'反抗期ハトは何も言わず、こちらを見ている。':'豆鉄砲の準備ができた。';update()},550)},650)},850)});
+$('fire').addEventListener('click',()=>{
+ if(!playing||reviving)return;
+ if(type==='black'&&!blackDodged){blackDodged=true;$('fire').disabled=true;$('bird').classList.add('shake');$('speech').textContent='シュバッ！！';$('log').textContent='反抗期ハト、豆鉄砲を華麗に回避！！';setTimeout(()=>{$('bird').classList.remove('shake');setAwake(true);$('speech').textContent='「我、まだ食える。」';$('log').textContent='反抗期ハト、覚醒！！';$('fire').disabled=false;update()},850);return}
+ const rate=awake?data[type].awakeRate:data[type].rate;
+ if(Math.random()*100<rate){
+  const gained=awake?2:1;beans+=gained;
+  $('speech').textContent=awake?'覚醒！！ まだ食える！！':type==='black'?'フン。まだまだだ。':type==='rainbow'?'「まだ前菜です。」':'ポリポリ……';
+  const newTitle=getTitle(beans);
+  if(newTitle!==lastTitle&&newTitle!=='称号未獲得'){$('log').textContent='称号獲得！！「'+newTitle+'」';lastTitle=newTitle}
+  else{$('log').textContent=awake?'覚醒継続！！ 豆を2個食べた！':'継続！！ 豆を食べた！'}
+  if(beans>best){best=beans;try{localStorage.setItem(recordKey,String(best))}catch(e){}}
+  if(!awake&&Math.random()<0.05){setAwake(true);$('speech').textContent='限界突破！！ 覚醒！！！！';$('log').textContent='突然の覚醒！！ 次の成功から豆2個！！'}
+  update();
+ }else{
+  if(awake){
+   setAwake(false);
+   $('bird').classList.remove('shake');
+   $('speech').textContent='覚醒終了……だが、まだ終わらない。';
+   $('log').textContent='覚醒解除！！ 通常モードに戻ってゲーム続行！';
+   $('fire').disabled=false;
+   update();
+  }else{
+   if(Math.random()<0.20){
+    reviving=true;
+    $('fire').disabled=true;
+    $('stage').classList.add('revive');
+    $('bird').classList.remove('shake');
+    $('bird').src='fukkatsu_hato.png';
+    $('speech').textContent='まだまだーー！！';
+    $('rarity').textContent='復活ハト！！';updateBirdInfo('復活ハト',20);
+    $('log').textContent='奇跡の復活！！ 金色のオーラが立ち上がる！！';
+    setTimeout(()=>{
+     reviving=false;
+     $('stage').classList.remove('revive');
+     $('bird').src=data[type].image;
+     $('speech').textContent='復活した。ここから通常モードだ。';
+     $('rarity').textContent=data[type].name+'｜継続率 '+data[type].rate+'%';updateBirdInfo(data[type].name,data[type].rate);
+     $('log').textContent='復活成功！！ 通常モードに戻ってゲーム続行！';
+     $('fire').disabled=false;
+     update();
+    },1300);
+   }else{
+    playing=false;
+    $('fire').disabled=true;
+    $('speech').textContent='終了！！';
+    $('log').textContent='終了！ '+beans+'連！！ 称号：'+getTitle(beans)+'｜最高記録：'+best+'連';
+    $('again').classList.remove('hidden');
+    update();
+   }
+  }
+ }
+});
+$('again').addEventListener('click',reset);update();
+})();
+</script>
+
+<script>
+// Remove only near-white pixels connected to the outside of each existing PNG.
+// Original image files and game logic are unchanged.
+(()=>{
+ const bird=document.getElementById('bird'), cache=new Map();
+ function transparent(){
+  const src=bird.getAttribute('src');
+  if(!src || src.startsWith('data:') || !bird.naturalWidth) return;
+  if(cache.has(src)){bird.src=cache.get(src);return;}
+  try{
+   const c=document.createElement('canvas');
+   const scale=Math.min(1,1024/Math.max(bird.naturalWidth,bird.naturalHeight));
+   c.width=Math.max(1,Math.round(bird.naturalWidth*scale));c.height=Math.max(1,Math.round(bird.naturalHeight*scale));
+   const w=c.width,h=c.height,n=w*h,ctx=c.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(bird,0,0,w,h);const im=ctx.getImageData(0,0,w,h),d=im.data;
+   const seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0;
+   function add(i){if(seen[i])return;seen[i]=1;const j=i*4;const lo=Math.min(d[j],d[j+1],d[j+2]),hi=Math.max(d[j],d[j+1],d[j+2]);if(d[j+3]===0||(lo>=238&&hi-lo<=16)){q[tail++]=i;d[j+3]=0;}}
+   for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}
+   for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+   while(head<tail){const i=q[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}
+   ctx.putImageData(im,0,0);const out=c.toDataURL('image/png');cache.set(src,out);if(bird.getAttribute('src')===src)bird.src=out;
+  }catch(e){console.warn('Background removal skipped',e)}
+ }
+ bird.addEventListener('load',transparent);if(bird.complete)transparent();
+})();
+</script>
+</body>
+</html>
+
