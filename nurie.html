@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
@@ -52,10 +55,11 @@ dialog p{font-size:13px;margin-top:14px}
 nav{justify-content:center;margin-top:24px}
 [hidden],#paper{display:none!important}
 @media(max-width:690px){.hero{padding:21px 5%}.hero svg{width:44%;right:-2%;height:88%}h1 span{display:block}.hero p{font-size:13px}.tag{font-size:12px}main{padding-top:14px}h2{font-size:19px}}
-@media print{@page{size:A4 portrait;margin:10mm}body{background:white}body>*{display:none!important}#paper{display:block!important;width:100%;height:276mm;object-fit:contain}}
+@media print{@page{size:A4;margin:10mm}body{background:white}body>*{display:none!important}#paper{display:block!important;width:100%;height:276mm;object-fit:contain}}
 </style>
+<div hidden id="catalog">{% for f in site.static_files %}{% assign head = f.path | slice: 0, 7 | downcase %}{% if head == '/nurie-' or head == '/nurie_' %}<span>{{ f.path | remove_first: '/' | escape }}</span>{% endif %}{% endfor %}</div>
 <main>
-<header><div class="brand"><i></i>ハトゲーセン</div><a href="https://hatopoppo-art.github.io/pigeon-quiz/">ハト診断で遊ぶ ↗</a></header>
+<header><div class="brand"><i></i>ハトゲーセン</div><a href="https://hatopoppo-art.github.io/pigeon-quiz/pigeon_quiz_v200.html">ハト診断で遊ぶ ↗</a></header>
 <div class="hero">
 <span class="tag">無料ダウンロード</span>
 <h1>ハトの<span>ぬりえ屋さん</span></h1>
@@ -97,7 +101,7 @@ const size=12;
 function printSheet(url){
  const sheet=$('paper');
  sheet.src=url;
- sheet.decode().then(()=>{viewer.close();window.print()}).catch(()=>alert('画像を読み込めません。もう一度お試しください。'));
+ sheet.decode().then(()=>{viewer.close();let style=document.getElementById('orientation')||document.head.appendChild(document.createElement('style'));style.id='orientation';style.textContent='@media print{@page{size:A4 '+(sheet.naturalWidth>sheet.naturalHeight?'landscape':'portrait')+'}#paper{height:'+(sheet.naturalWidth>sheet.naturalHeight?'189':'276')+'mm}}';window.print()}).catch(()=>alert('画像を読み込めません。もう一度お試しください。'));
 }
 function show(){
  grid.replaceChildren();
@@ -114,11 +118,11 @@ function show(){
  const img=card.querySelector('img'),save=card.querySelector('a');
  img.alt=title+'を拡大';img.src=url;
  card.querySelector('h3').textContent=title;
- save.href=url;save.download=name;
+ save.href=url;save.download=name.replace(/(\.png|\.webp|\.jpe?g)\1+$/i,"$1");
  card.querySelector('.buttons button').onclick=()=>printSheet(url);
  card.querySelector('.thumb').onclick=()=>{
  $('caption').textContent=title;$('preview').src=url;$('preview').alt=title;
- $('save').href=url;$('save').download=name;$('print').onclick=()=>printSheet(url);viewer.showModal();
+ $('save').href=url;$('save').download=save.download;$('print').onclick=()=>printSheet(url);viewer.showModal();
  };
  grid.append(card);
  });
@@ -128,13 +132,16 @@ for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=delta;
 async function load(){
  const status=$('status');
  try{
- let list=[];
+ let list=Array.from($('catalog').children,x=>x.textContent);
+ if($('catalog').textContent.includes('{'+ '% for f')){
  if(location.protocol==='https:'||location.protocol==='http:'){
  const r=await fetch('https://api.github.com/repos/hatopoppo-art/pigeon-quiz/contents?ref=main',{cache:'no-cache'});
  if(!r.ok)throw Error();
  list=(await r.json()).filter(f=>f.type==='file'&&/^nurie[-_]/i.test(f.name)).map(f=>f.name).sort((a,b)=>b.localeCompare(a,'ja',{numeric:true}));
 
  }
+ }
+ list.sort((a,b)=>b.localeCompare(a,'ja',{numeric:true}));
  files=[...new Set(list.filter(n=>typeof n==='string'&&/^[^/]+\.(png|jpe?g|webp)$/i.test(n)))];
  $('count').textContent=files.length+' 枚';
  if(!files.length){
